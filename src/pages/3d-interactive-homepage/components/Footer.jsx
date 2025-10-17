@@ -130,7 +130,7 @@ const Footer = ({ sectionVariants }) => {
                         <h3 className="font-semibold text-lg mb-4">Contact</h3>
                         <ul className="space-y-3 text-sm text-gray-600">
                             <li>📞 (555) 123-CAKE</li>
-                            <li>✉ hello@cuppiecake.com</li>
+                            <li>✉ contact@cuppiecake.com</li>
                             <li>📍 123 Sweet Street, Bakery District</li>
                             <li>🕒 Mon-Sat: 8AM - 8PM</li>
                         </ul>

@@ -426,7 +426,7 @@ const FeaturedProducts = () => {
                       className="text-xl font-bold text-primary"
                       whileHover={{ scale: 1.05 }}
                     >
-                      ${product?.price}
+                      ₹{product?.price}
                     </motion.span>
                     {product?.originalPrice && (
                       <motion.span 
@@ -435,7 +435,7 @@ const FeaturedProducts = () => {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1 + 0.6 }}
                       >
-                        ${product?.originalPrice}
+                        ₹{product?.originalPrice}
                       </motion.span>
                     )}
                   </div>

@@ -148,7 +148,7 @@ const CakeCard = ({ cake, onAddToCart, onToggleWishlist, className = "" }) => {
           <div className="flex items-center justify-between">
             <div className="flex items-baseline space-x-1">
               <span className="text-lg font-semibold text-foreground">
-                ${cake?.startingPrice}
+                ₹{cake?.startingPrice}
               </span>
               <span className="text-sm text-muted-foreground">starting</span>
             </div>
@@ -197,7 +197,7 @@ const CakeCard = ({ cake, onAddToCart, onToggleWishlist, className = "" }) => {
                       }`}
                     >
                       <div className="font-medium">{size?.name}</div>
-                      <div className="text-xs text-muted-foreground">${size?.price}</div>
+                      <div className="text-xs text-muted-foreground">₹{size?.price}</div>
                     </button>
                   ))}
                 </div>
@@ -239,7 +239,7 @@ const CakeCard = ({ cake, onAddToCart, onToggleWishlist, className = "" }) => {
                   iconName="ShoppingCart"
                   onClick={handleAddToCart}
                 >
-                  Add to Cart - ${getCurrentPrice()}
+                  Add to Cart - ₹{getCurrentPrice()}
                 </Button>
               </div>
             </div>

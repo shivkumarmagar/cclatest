@@ -41,19 +41,19 @@ const Contact = () => {
           {/* Quick Actions */}
           <div className="flex flex-wrap items-center gap-3 mb-8">
             <a
-              href="tel:+15551234567"
+              href="tel:+916291074147"
               className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 hover:bg-accent/50 transition"
             >
               <Icon name="Phone" size={16} /> Call Us
             </a>
             <a
-              href="mailto:hello@cuppiecake.com"
+              href="mailto:contact@cuppiecake.com"
               className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 hover:bg-accent/50 transition"
             >
               <Icon name="Mail" size={16} /> Email
             </a>
             <a
-              href="https://wa.me/15551234567?text=Hello%20Cuppie%20Cake%20team!"
+              href="https://wa.me/916291074147?text=Hello%20Cuppie%20Cake%20team!"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-md bg-green-500 text-white px-4 py-2 hover:opacity-90 transition"
@@ -151,16 +151,16 @@ const Contact = () => {
                 <div className="text-sm space-y-2">
                   <div>
                     <span className="text-muted-foreground">Email: </span>
-                    <a href="mailto:hello@cuppiecake.com" className="text-primary hover:underline">hello@cuppiecake.com</a>
+                    <a href="mailto:contact@cuppiecake.com" className="text-primary hover:underline">contact@cuppiecake.com</a>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Phone: </span>
-                    <a href="tel:+15551234567" className="text-primary hover:underline">(555) 123-4567</a>
+                    <a href="tel:+916291074147" className="text-primary hover:underline">+91 62910 74147</a>
                   </div>
                   <div>
                     <span className="text-muted-foreground">WhatsApp: </span>
                     <a
-                      href="https://wa.me/15551234567?text=Hello%20Cuppie%20Cake%20team!"
+                      href="https://wa.me/916291074147?text=Hello%20Cuppie%20Cake%20team!"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline"

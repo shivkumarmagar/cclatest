@@ -2,40 +2,40 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "../AppIcon";
 import Button from "./Button";
-import { IoMdLogIn } from "react-icons/io";
-import LoginModal from "../LoginModal/LoginModal";
+import { IoLogIn as IoMdLogIn, IoClose as IoMdClose } from "react-icons/io5";
 // Use public image path because src/assets/Logo.png is not present in the repo
 const Logo = "/assets/images/no_image.png";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAccountSidebarOpen, setIsAccountSidebarOpen] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLoginDropdown, setShowLoginDropdown] = useState(false);
+  const [loginForm, setLoginForm] = useState({
+    email: '',
+    password: '',
+    rememberMe: false
+  });
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authNotice, setAuthNotice] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Initialize auth state from localStorage
+  // Close dropdown when clicking outside
   useEffect(() => {
-    const hasToken = !!localStorage.getItem('auth_token');
-    setIsLoggedIn(hasToken);
-
-    // Optional: sync across tabs
-    const onStorage = (e) => {
-      if (e.key === 'auth_token') {
-        setIsLoggedIn(!!e.newValue);
+    const handleClickOutside = (event) => {
+      if (showLoginDropdown && !event.target.closest('.login-dropdown')) {
+        setShowLoginDropdown(false);
       }
     };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showLoginDropdown]);
 
   const navigationItems = [
     { label: "Home", path: "/3d-interactive-homepage", icon: "Home" },
     { label: "Browse Cakes", path: "/cake-category-browse", icon: "Search" },
-    { label: "Custom Designer", path: "/3d-custom-cake-designer", icon: "Palette" },
-    { label: "Cart", path: "/shopping-cart-checkout", icon: "ShoppingCart" },
     { label: "About Us", path: "/about", icon: "Info" },
     { label: "Contact", path: "/contact", icon: "Phone" },
   ];
@@ -45,6 +45,50 @@ const Header = () => {
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const toggleAccountSidebar = () => setIsAccountSidebarOpen(!isAccountSidebarOpen);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  const handleLoginInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setLoginForm(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const handleQuickLogin = async (e) => {
+    e.preventDefault();
+    setIsLoggingIn(true);
+
+    try {
+      // Use the same API call as the login page
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: loginForm.email,
+          password: loginForm.password
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_user', JSON.stringify(data.user));
+        setIsLoggedIn(true);
+        setShowLoginDropdown(false);
+        setAuthNotice("Signed in successfully");
+        setTimeout(() => setAuthNotice(""), 3000);
+        navigate("/3d-custom-cake-designer");
+      } else {
+        throw new Error('Login failed');
+      }
+    } catch (err) {
+      alert('Login failed. Please check your credentials.');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   return (
     <>
@@ -79,14 +123,16 @@ const Header = () => {
           <div className="hidden md:flex items-center space-x-4">
             {isLoggedIn ? (
               <>
-                <Link
-                  to="/shopping-cart-checkout"
-                  className="flex items-center gap-2 px-3 py-2 rounded-md border border-border hover:bg-accent/50 transition"
-                  title="Cart"
-                >
-                  <Icon name="ShoppingCart" size={18} />
-                  <span className="hidden sm:inline">Cart</span>
-                </Link>
+                {/* User Profile Section */}
+                <div className="flex items-center space-x-3 px-3 py-2 bg-accent/50 rounded-lg">
+                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                    <Icon name="User" size={16} className="text-primary-foreground" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-foreground">Welcome!</span>
+                    <span className="text-xs text-muted-foreground">user@example.com</span>
+                  </div>
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -96,12 +142,6 @@ const Header = () => {
                 >
                   Account
                 </Button>
-                <Link
-                  to="/3d-custom-cake-designer"
-                  className="flex items-center gap-2 whitespace-nowrap px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition"
-                >
-                  <Icon name="Palette" size={18} /> Custom Design
-                </Link>
               </>
             ) : (
               <>
@@ -114,25 +154,107 @@ const Header = () => {
                 >
                   Account
                 </Button>
-                <button
-                  onClick={() => setShowLogin(true)}
-                  className="flex items-center gap-2 whitespace-nowrap px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition"
-                >
-                  <IoMdLogIn /> Login
-                </button>
+                <div className="flex items-center space-x-2">
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowLoginDropdown(!showLoginDropdown)}
+                      className="flex items-center gap-2 px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition"
+                    >
+                      <IoMdLogIn size={18} /> Login
+                    </button>
+
+                    {/* Quick Login Dropdown */}
+                    {showLoginDropdown && (
+                      <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50 login-dropdown">
+                        <div className="p-4">
+                          <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-semibold text-gray-900">Quick Sign In</h3>
+                            <button
+                              onClick={() => setShowLoginDropdown(false)}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <IoMdClose size={20} />
+                            </button>
+                          </div>
+
+                          <form onSubmit={handleQuickLogin} className="space-y-3">
+                            <div>
+                              <input
+                                type="email"
+                                name="email"
+                                value={loginForm.email}
+                                onChange={handleLoginInputChange}
+                                placeholder="Email address"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-rose-400 text-sm"
+                                required
+                              />
+                            </div>
+
+                            <div>
+                              <input
+                                type="password"
+                                name="password"
+                                value={loginForm.password}
+                                onChange={handleLoginInputChange}
+                                placeholder="Password"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-rose-400 text-sm"
+                                required
+                              />
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm">
+                              <label className="flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  name="rememberMe"
+                                  checked={loginForm.rememberMe}
+                                  onChange={handleLoginInputChange}
+                                  className="accent-rose-500"
+                                />
+                                <span className="text-gray-600">Remember me</span>
+                              </label>
+                              <button
+                                type="button"
+                                className="text-rose-500 hover:underline font-medium"
+                              >
+                                Forgot?
+                              </button>
+                            </div>
+
+                            <button
+                              type="submit"
+                              disabled={isLoggingIn}
+                              className="w-full bg-gradient-to-r from-rose-400 to-rose-600 text-white py-2 rounded-md font-medium hover:shadow-lg transition-all disabled:opacity-50 text-sm"
+                            >
+                              {isLoggingIn ? "Signing In..." : "Sign In"}
+                            </button>
+                          </form>
+
+                          <div className="mt-3 pt-3 border-t border-gray-200">
+                            <p className="text-center text-sm text-gray-600">
+                              Don't have an account?{" "}
+                              <Link
+                                to="/signup"
+                                className="text-rose-500 hover:underline font-medium"
+                                onClick={() => setShowLoginDropdown(false)}
+                              >
+                                Sign up
+                              </Link>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <Link
+                    to="/signup"
+                    className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition"
+                  >
+                    <Icon name="UserPlus" size={18} /> Sign Up
+                  </Link>
+                </div>
               </>
-            )}
-            {showLogin && (
-              <LoginModal
-                onClose={() => setShowLogin(false)}
-                onSuccess={() => {
-                  setIsLoggedIn(true);
-                  setShowLogin(false);
-                  setAuthNotice("Signed in successfully");
-                  setTimeout(() => setAuthNotice(""), 3000);
-                  navigate("/3d-custom-cake-designer");
-                }}
-              />
             )}
           </div>
 
@@ -177,40 +299,111 @@ const Header = () => {
               {/* Mobile Login Button */}
               {isLoggedIn ? (
                 <div className="grid grid-cols-1 gap-2">
-                  <Link
-                    to="/shopping-cart-checkout"
-                    onClick={closeMobileMenu}
-                    className="flex items-center gap-2 px-3 py-3 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-accent/50 transition-smooth"
-                  >
-                    <Icon name="ShoppingCart" size={18} />
-                    <span>Cart</span>
-                  </Link>
-                  <Link
-                    to="/3d-custom-cake-designer"
-                    onClick={closeMobileMenu}
-                    className="flex items-center gap-2 px-3 py-3 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-accent/50 transition-smooth"
-                  >
-                    <Icon name="Palette" size={18} />
-                    <span>Custom Design</span>
-                  </Link>
                 </div>
               ) : (
                 <>
-                  <button
-                    onClick={() => setShowLogin(true)}
-                    className="flex items-center justify-center gap-2 w-full text-center px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition"
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowLoginDropdown(!showLoginDropdown)}
+                      className="flex items-center justify-center gap-2 w-full text-center px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition"
+                    >
+                      <IoMdLogIn size={16} /> Login
+                    </button>
+
+                    {/* Mobile Quick Login Dropdown */}
+                    {showLoginDropdown && (
+                      <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50 login-dropdown">
+                        <div className="p-4">
+                          <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-semibold text-gray-900">Quick Sign In</h3>
+                            <button
+                              onClick={() => setShowLoginDropdown(false)}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <IoMdClose size={20} />
+                            </button>
+                          </div>
+
+                          <form onSubmit={handleQuickLogin} className="space-y-3">
+                            <div>
+                              <input
+                                type="email"
+                                name="email"
+                                value={loginForm.email}
+                                onChange={handleLoginInputChange}
+                                placeholder="Email address"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-rose-400 text-sm"
+                                required
+                              />
+                            </div>
+
+                            <div>
+                              <input
+                                type="password"
+                                name="password"
+                                value={loginForm.password}
+                                onChange={handleLoginInputChange}
+                                placeholder="Password"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-rose-400 text-sm"
+                                required
+                              />
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm">
+                              <label className="flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  name="rememberMe"
+                                  checked={loginForm.rememberMe}
+                                  onChange={handleLoginInputChange}
+                                  className="accent-rose-500"
+                                />
+                                <span className="text-gray-600">Remember me</span>
+                              </label>
+                              <button
+                                type="button"
+                                className="text-rose-500 hover:underline font-medium"
+                              >
+                                Forgot?
+                              </button>
+                            </div>
+
+                            <button
+                              type="submit"
+                              disabled={isLoggingIn}
+                              className="w-full bg-gradient-to-r from-rose-400 to-rose-600 text-white py-2 rounded-md font-medium hover:shadow-lg transition-all disabled:opacity-50 text-sm"
+                            >
+                              {isLoggingIn ? "Signing In..." : "Sign In"}
+                            </button>
+                          </form>
+
+                          <div className="mt-3 pt-3 border-t border-gray-200">
+                            <p className="text-center text-sm text-gray-600">
+                              Don't have an account?{" "}
+                              <Link
+                                to="/signup"
+                                className="text-rose-500 hover:underline font-medium"
+                                onClick={() => {
+                                  setShowLoginDropdown(false);
+                                  closeMobileMenu();
+                                }}
+                              >
+                                Sign up
+                              </Link>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <Link
+                    to="/signup"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition"
+                    onClick={closeMobileMenu}
                   >
-                    <IoMdLogIn /> Login
-                  </button>
-                  {showLogin && (
-                    <LoginModal
-                      onClose={() => setShowLogin(false)}
-                      onSuccess={() => {
-                        setIsLoggedIn(true);
-                        setShowLogin(false);
-                      }}
-                    />
-                  )}
+                    <Icon name="UserPlus" size={16} /> Sign Up
+                  </Link>
                 </>
               )}
             </nav>

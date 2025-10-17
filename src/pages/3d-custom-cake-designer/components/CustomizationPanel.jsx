@@ -34,8 +34,8 @@ const CustomizationPanel = ({
   const shapeOptions = [
     { value: 'round', label: 'Round' },
     { value: 'square', label: 'Square' },
-    { value: 'heart', label: 'Heart (+$5)' },
-    { value: 'custom', label: 'Custom Shape (+$15)' }
+    { value: 'heart', label: 'Heart (+₹5)' },
+    { value: 'custom', label: 'Custom Shape (+₹15)' }
   ];
 
   const flavorOptions = [
@@ -93,7 +93,7 @@ const CustomizationPanel = ({
               options={sizeOptions?.map(opt => ({
                 value: opt?.value,
                 label: opt?.label,
-                description: `Base price: $${opt?.price}`
+                description: `Base price: ₹${opt?.price}`
               }))}
               value={cakeConfig?.size}
               onChange={(value) => handleConfigUpdate('size', value)}
@@ -126,7 +126,7 @@ const CustomizationPanel = ({
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Additional layers: +$8 each
+                Additional layers: +₹8 each
               </p>
             </div>
           </div>
@@ -141,7 +141,7 @@ const CustomizationPanel = ({
               options={flavorOptions?.map(opt => ({
                 value: opt?.value,
                 label: opt?.label,
-                description: opt?.price > 0 ? `+$${opt?.price}` : 'Included'
+                description: opt?.price > 0 ? `+₹${opt?.price}` : 'Included'
               }))}
               value={cakeConfig?.flavor}
               onChange={(value) => handleConfigUpdate('flavor', value)}
@@ -150,7 +150,7 @@ const CustomizationPanel = ({
               <div className="p-4 bg-accent rounded-lg">
                 <h4 className="font-medium text-sm mb-2">Layer-by-Layer Flavors</h4>
                 <p className="text-xs text-muted-foreground mb-3">
-                  Customize each layer individually (+$3 per different flavor)
+                  Customize each layer individually (+₹3 per different flavor)
                 </p>
                 <Button variant="outline" size="sm" iconName="Settings">
                   Customize Layers
@@ -168,7 +168,7 @@ const CustomizationPanel = ({
               options={frostingOptions?.map(opt => ({
                 value: opt?.value,
                 label: opt?.label,
-                description: opt?.price > 0 ? `+$${opt?.price}` : 'Included'
+                description: opt?.price > 0 ? `+₹${opt?.price}` : 'Included'
               }))}
               value={cakeConfig?.frosting}
               onChange={(value) => handleConfigUpdate('frosting', value)}
@@ -209,7 +209,7 @@ const CustomizationPanel = ({
                       />
                       <div>
                         <span className="text-sm font-medium">{decoration?.label}</span>
-                        <p className="text-xs text-muted-foreground">+${decoration?.price}</p>
+                        <p className="text-xs text-muted-foreground">+₹{decoration?.price}</p>
                       </div>
                     </div>
                   </div>
@@ -289,17 +289,17 @@ const CustomizationPanel = ({
               <h4 className="font-medium text-sm mb-2">Dietary Options</h4>
               <div className="space-y-2">
                 <Checkbox
-                  label="Gluten-Free (+$8)"
+                  label="Gluten-Free (+₹8)"
                   checked={cakeConfig?.glutenFree || false}
                   onChange={(e) => handleConfigUpdate('glutenFree', e?.target?.checked)}
                 />
                 <Checkbox
-                  label="Sugar-Free (+$6)"
+                  label="Sugar-Free (+₹6)"
                   checked={cakeConfig?.sugarFree || false}
                   onChange={(e) => handleConfigUpdate('sugarFree', e?.target?.checked)}
                 />
                 <Checkbox
-                  label="Vegan (+$10)"
+                  label="Vegan (+₹10)"
                   checked={cakeConfig?.vegan || false}
                   onChange={(e) => handleConfigUpdate('vegan', e?.target?.checked)}
                 />

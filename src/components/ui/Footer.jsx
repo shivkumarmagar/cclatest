@@ -33,8 +33,7 @@ const Footer = ({ sectionVariants }) => {
                             <img src={Logo} alt="Logo" className="w-24" />
                         </div>
                         <p className="text-sm text-gray-600 mb-6">
-                            Creating sweet memories with premium custom cakes and interactive
-                            3D design experiences.
+                            Creating sweet memories with premium custom cakes and interactive design experiences.
                         </p>
 
                         <div className="flex space-x-4">
@@ -129,8 +128,8 @@ const Footer = ({ sectionVariants }) => {
                     >
                         <h3 className="font-semibold text-lg mb-4">Contact</h3>
                         <ul className="space-y-3 text-sm text-gray-600">
-                            <li>📞 (555) 123-CAKE</li>
-                            <li>✉ hello@cuppiecake.com</li>
+                            <li>📞 +91 62910 74147</li>
+                            <li>✉ contact@cuppiecake.com</li>
                             <li>📍 123 Sweet Street, Bakery District</li>
                             <li>🕒 Mon-Sat: 8AM - 8PM</li>
                         </ul>

@@ -255,7 +255,7 @@ const CategoryGrid = () => {
                       className="text-lg font-bold text-primary"
                       whileHover={{ scale: 1.05 }}
                     >
-                      ${category?.startingPrice}
+                      ₹{category?.startingPrice}
                     </motion.div>
                   </div>
                 </motion.div>

@@ -237,7 +237,7 @@ const CustomCakeDesigner = () => {
                           {design?.name || 'Unnamed Design'}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          ${design?.price?.toFixed(2)} • {new Date(design.timestamp)?.toLocaleDateString()}
+                          ₹{design?.price?.toFixed(2)} • {new Date(design.timestamp)?.toLocaleDateString()}
                         </div>
                       </button>
                     ))}
@@ -319,7 +319,7 @@ const CustomCakeDesigner = () => {
                 onClick={handleAddToCart}
                 className="flex-2"
               >
-                Add to Cart - ${priceInfo?.total?.toFixed(2)}
+                Add to Cart - ₹{priceInfo?.total?.toFixed(2)}
               </Button>
             </div>
           </div>

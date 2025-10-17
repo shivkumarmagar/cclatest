@@ -315,7 +315,7 @@ const TrendingCarousel = () => {
                           whileHover={{ scale: 1.05 }}
                         >
                           <div className="text-lg font-bold text-primary">
-                            ${cake?.price}
+                            ₹{cake?.price}
                           </div>
                         </motion.div>
                       </motion.div>

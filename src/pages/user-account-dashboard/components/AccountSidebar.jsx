@@ -24,7 +24,7 @@ const AccountSidebar = ({ isOpen, onClose, className = "" }) => {
     { 
       id: 'profile', 
       label: 'Profile Settings', 
-      path: '#profile', 
+      path: '#profile-settings', 
       icon: 'User',
       description: 'Personal information'
     },

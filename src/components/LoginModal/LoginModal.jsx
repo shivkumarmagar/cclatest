@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { IoMdLogIn } from "react-icons/io";
+import { IoLogIn as IoMdLogIn } from "react-icons/io5";
 import { FaUser, FaLayerGroup, FaApple } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
-import "./index.css"; // Import the CSS file for scrollbar-hide class
 import api from "../../utils/api";
+import { useAuth } from "../../utils/AuthContext";
 const LoginModal = ({ onClose, onSuccess }) => {
     const [activeTab, setActiveTab] = useState("signin");
     const [accountType, setAccountType] = useState("customer");
+    const { login } = useAuth();
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
@@ -115,13 +116,11 @@ const LoginModal = ({ onClose, onSuccess }) => {
                                     }
                                 }
                                 if (activeTab ==="signup") {
-                                    const res = await api.post("/api/auth/register", { name: name || email.split('@')[0], email, password });
-                                    localStorage.setItem("auth_token", res.data.token);
-                                    localStorage.setItem("auth_user", JSON.stringify(res.data.user));
+                                    const res = await api.post("/api/auth/register", { name: name || email.split('@')[0], email, password, role: accountType });
+                                    login(res.data.token, res.data.user);
                                 } else {
                                     const res = await api.post("/api/auth/login", { email, password });
-                                    localStorage.setItem("auth_token", res.data.token);
-                                    localStorage.setItem("auth_user", JSON.stringify(res.data.user));
+                                    login(res.data.token, res.data.user);
                                 }
                                 if (typeof onSuccess === "function") onSuccess();
                                 if (typeof onClose === "function") onClose();
